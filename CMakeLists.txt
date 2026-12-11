@@ -36,20 +36,12 @@ target_include_directories(raylib_imgui PUBLIC
 )
 target_link_libraries(raylib_imgui PUBLIC raylib)
 
-add_executable(DOD_TowerDefense main.cpp
-        UIManager.cpp
-        UIManager.h
-        IArchitecture.h
-        dod/DODArchitecture.cpp
-        oop/Object.h
-        oop/Shape.h
-        oop/Circle.h
-        oop/Square.h
-        oop/Triangle.h
-        oop/Star.h
-        OOP/OOPArchitecture.h
-        OOP/OOPArchitecture.cpp
-        Shared/ShapeType.h
-        Shared/RenderUtils.h)
+add_executable(DOD_TowerDefense main.cpp)
+
+if(MSVC)
+    target_compile_options(DOD_TowerDefense PRIVATE /W4)
+else()
+    target_compile_options(DOD_TowerDefense PRIVATE -Wall -Wextra -Wpedantic)
+endif()
 
 target_link_libraries(DOD_TowerDefense PRIVATE raylib raylib_imgui)
