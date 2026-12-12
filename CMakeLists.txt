@@ -36,7 +36,12 @@ target_include_directories(raylib_imgui PUBLIC
 )
 target_link_libraries(raylib_imgui PUBLIC raylib)
 
-add_executable(DOD_TowerDefense main.cpp)
+add_executable(DOD_TowerDefense main.cpp
+        Systems/Physics.cpp
+        Systems/Physics.h
+        Data/TestCollisionData.h
+        Data/PhysicsData.h
+)
 
 if(MSVC)
     target_compile_options(DOD_TowerDefense PRIVATE /W4)
