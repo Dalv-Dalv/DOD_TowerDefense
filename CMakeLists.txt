@@ -36,7 +36,15 @@ target_include_directories(raylib_imgui PUBLIC
 )
 target_link_libraries(raylib_imgui PUBLIC raylib)
 
-add_executable(DOD_TowerDefense main.cpp)
+add_executable(DOD_TowerDefense main.cpp
+        Systems/Physics.cpp
+        Systems/Physics.h
+        Data/TestCollisionData.h
+        Data/PhysicsData.h
+        Systems/Rendering.cpp
+        Systems/Rendering.h
+        Data/RenderData.h
+)
 
 if(MSVC)
     target_compile_options(DOD_TowerDefense PRIVATE /W4)
@@ -45,3 +53,12 @@ else()
 endif()
 
 target_link_libraries(DOD_TowerDefense PRIVATE raylib raylib_imgui)
+
+add_custom_target(copy_assets ALL
+        COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different
+        "${CMAKE_SOURCE_DIR}/Assets"
+        "$<TARGET_FILE_DIR:DOD_TowerDefense>/Assets"
+        COMMENT "Copying assets to build output directory..."
+)
+
+add_dependencies(DOD_TowerDefense copy_assets)
