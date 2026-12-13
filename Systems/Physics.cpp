@@ -17,13 +17,8 @@ namespace Physics {
         grid.rows = (config.screenHeight + grid.cellSize - 1) / grid.cellSize;
         grid.cols = (config.screenWidth + grid.cellSize - 1) / grid.cellSize;
 
-        grid.count = new int[grid.rows * grid.cols];
-        grid.objects = new int[grid.rows * grid.cols * grid.maxPerCell];
-    }
-
-    void Dispose(SpatialGrid &grid) {
-        delete[] grid.objects;
-        delete[] grid.count;
+        grid.count = new int[grid.rows * grid.cols]();
+        grid.objects = new int[grid.rows * grid.cols * grid.maxPerCell]();
     }
 
     static void ClearGrid(SpatialGrid &grid) {
@@ -79,7 +74,7 @@ namespace Physics {
     }
 
     static void SolveCellCollisions(TestCollisionData &data, const SpatialGrid &grid, int thisCellIndex, int otherCellIndex) {
-        constexpr float restitution = 0.95f;
+        constexpr float restitution = 0.99f;
 
         const int thisCount = grid.count[thisCellIndex];
         const int otherCount = grid.count[otherCellIndex];
@@ -189,5 +184,10 @@ namespace Physics {
             PartitionObjects(data, grid);
             SolveCollisions(data, grid);
         }
+    }
+
+    void Dispose(SpatialGrid &grid) {
+        delete[] grid.objects;
+        delete[] grid.count;
     }
 }

@@ -6,9 +6,9 @@
 namespace Physics {
     void Initialize(const PhysicsSolverConfig &config, SpatialGrid &grid);
 
-    void Dispose(SpatialGrid &grid);
-
     void DrawGridDebug(SpatialGrid &grid);
 
     void Update(const PhysicsSolverConfig& config, SpatialGrid& grid, TestCollisionData &data, float deltaTime);
+
+    void Dispose(SpatialGrid &grid);
 }

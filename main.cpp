@@ -1,8 +1,10 @@
 #include "raylib.h"
 #include "imgui.h"
 #include "rlImGui.h"
+#include "Data/RenderData.h"
 #include "Data/TestCollisionData.h"
 #include "Systems/Physics.h"
+#include "Systems/Rendering.h"
 
 Color rainbowColor(int index, int totalCount) {
     if (totalCount <= 0)
@@ -29,24 +31,29 @@ Color rainbowColor(int index, int totalCount) {
 
 
 int main() {
-    constexpr int screenWidth = 1200;
-    constexpr int screenHeight = 800;
+    constexpr int screenWidth = 1800;
+    constexpr int screenHeight = 1000;
 
-    constexpr int objCount = 4096;
+    constexpr int objCount = 4000;
+    constexpr int objRadius = 3;
 
     InitWindow(screenWidth, screenHeight, "DOD_TowerDefense");
     rlImGuiSetup(true);
 
+    EnemyRenderingData enemyRenderData;
+    Rendering::Initialize(enemyRenderData, objCount, "Assets/Shaders/Enemy.vs", "Assets/Shaders/Enemy.fs");
+
     PhysicsSolverConfig physicsConfig {
+        .nrSubsteps = 1,
         .screenWidth = screenWidth,
         .screenHeight = screenHeight,
-        .largestRadius = 4,
-        .maxPerCell = 20,
+        .largestRadius = objRadius,
+        .maxPerCell = 10,
     };
     SpatialGrid physicsGrid;
     Physics::Initialize(physicsConfig, physicsGrid);
 
-    TestCollisionData data {
+    TestCollisionData enemyData {
         .count = objCount,
         .position = new Vector2[objCount],
         .velocity = new Vector2[objCount],
@@ -58,22 +65,22 @@ int main() {
         .color = new Color[objCount],
     };
 
-    for (int i = 0; i < data.count; i++) {
-        data.radius[i] = 4;
+    for (int i = 0; i < enemyData.count; i++) {
+        enemyData.radius[i] = objRadius;
 
-        data.position[i] = Vector2{
-            .x = static_cast<float>(GetRandomValue(data.radius[i], screenWidth - data.radius[i])),
-            .y = static_cast<float>(GetRandomValue(data.radius[i], screenHeight - data.radius[i]))
+        enemyData.position[i] = Vector2{
+            .x = static_cast<float>(GetRandomValue(enemyData.radius[i], screenWidth - enemyData.radius[i])),
+            .y = static_cast<float>(GetRandomValue(enemyData.radius[i], screenHeight - enemyData.radius[i]))
         };
 
-        data.velocity[i] = Vector2{
+        enemyData.velocity[i] = Vector2{
             .x = static_cast<float>(GetRandomValue(-100, 100)),
             .y = static_cast<float>(GetRandomValue(-100, 100))
         };
 
-        data.isActive[i] = true;
+        enemyData.isActive[i] = true;
 
-        data.color[i] = rainbowColor(i, data.count);
+        enemyData.color[i] = rainbowColor(i, enemyData.count);
     }
 
     bool showGridDebug = false;
@@ -84,15 +91,13 @@ int main() {
         BeginDrawing();
         ClearBackground(RAYWHITE);
 
-        Physics::Update(physicsConfig, physicsGrid,data, deltaTime);
+        Physics::Update(physicsConfig, physicsGrid,enemyData, deltaTime);
 
         if (showGridDebug) {
             Physics::DrawGridDebug(physicsGrid);
         }
 
-        for (int i = 0; i < data.count; i++) {
-            DrawCircle(data.position[i].x, data.position[i].y, data.radius[i], data.color[i]);
-        }
+        Rendering::DrawEnemies(enemyRenderData, enemyData);
 
         rlImGuiBegin();
         ImGui::Begin("Debugs");
@@ -107,13 +112,14 @@ int main() {
     rlImGuiShutdown();
     CloseWindow();
 
-    delete[] data.position;
-    delete[] data.velocity;
-    delete[] data.radius;
-    delete[] data.isActive;
-    delete[] data.color;
+    delete[] enemyData.position;
+    delete[] enemyData.velocity;
+    delete[] enemyData.radius;
+    delete[] enemyData.isActive;
+    delete[] enemyData.color;
 
     Physics::Dispose(physicsGrid);
+    Rendering::Dispose(enemyRenderData);
 
     return 0;
 }
